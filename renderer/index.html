@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'none'">
+<title>Justice Data Studio</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><img src="logo.png" alt="" width="30" height="30"><span><b>Synthetic</b> Justice Data Studio</span></div>
+  <div class="who" id="who" hidden>
+    <span class="pill" id="credits">… credits</span>
+    <span class="muted" id="email"></span>
+    <button class="link" id="signOut">Sign out</button>
+  </div>
+</header>
+
+<main id="signin" class="center" hidden>
+  <section class="card narrow">
+    <h1>Generate synthetic matters on demand</h1>
+    <p class="muted">Sign in with your Justice Data Studio account. Orders use your account credits and land straight in a folder on this computer.</p>
+    <button class="btn" id="signInBtn">Sign in with your browser</button>
+    <div id="codeBox" hidden>
+      <p class="muted">Approve this code in the browser window that just opened:</p>
+      <div class="code" id="code">····-····</div>
+      <p class="muted small">Waiting for approval… <button class="link" id="cancelSignIn">Cancel</button></p>
+    </div>
+    <details class="small"><summary>Use an API key instead</summary>
+      <p class="muted">Create a key under <button class="link" data-web="/studio/orders/">My orders</button> on the website and paste it here.</p>
+      <form id="keyForm" class="row"><input id="keyInput" placeholder="jds_…" autocomplete="off" spellcheck="false"><button class="btn ghost">Use key</button></form>
+    </details>
+    <div class="err" id="signinErr" aria-live="polite"></div>
+  </section>
+</main>
+
+<main id="appView" class="grid" hidden>
+  <section class="card">
+    <h2>New data set</h2>
+    <div class="tabs"><button class="tab on" data-mode="pick">Choose matter types</button><button class="tab" data-mode="plan">Coverage plan (CSV)</button></div>
+    <div class="row">
+      <label class="grow">Name<input id="name" placeholder="e.g. Tenancy regression set" maxlength="80"></label>
+      <label class="num" id="countWrap">Matters<input id="count" type="number" min="1" max="5000" value="50"></label>
+    </div>
+    <div id="pickMode">
+      <h3>Jurisdictions</h3><div id="jurs" class="chips"></div>
+      <h3>Matter types <span class="muted small" id="mtCount"></span></h3><div id="areas" class="areas"></div>
+      <h3>Story styles</h3><div id="voices" class="chips"></div>
+      <h3>Edge cases</h3><div id="chars" class="chips"></div>
+    </div>
+    <div id="planMode" hidden>
+      <p class="muted">One row per matter. Columns: <code id="planCols"></code></p>
+      <div class="row"><button class="btn ghost" id="pickPlan">Choose CSV…</button><span id="planName" class="muted"></span></div>
+    </div>
+    <label class="check"><input type="checkbox" id="keys" checked> Include answer keys</label>
+    <details class="small"><summary>Advanced</summary><label class="num">Seed<input id="seed" type="number" min="0" value="1"></label>
+      <p class="muted">The same seed and settings give the same data set again.</p></details>
+    <div class="foot">
+      <div id="quote" class="muted" aria-live="polite"></div>
+      <button class="btn" id="generate" disabled>Generate</button>
+    </div>
+    <div class="err" id="orderErr" aria-live="polite"></div>
+    <div id="buy" hidden></div>
+  </section>
+
+  <section class="card">
+    <div class="row between"><h2>Your data sets</h2><button class="btn ghost small" id="refresh">Refresh</button></div>
+    <p class="muted small">Saved to <button class="link" id="openRoot"></button> · <button class="link" id="changeFolder">Change</button></p>
+    <div id="orders"><p class="muted">Loading…</p></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
