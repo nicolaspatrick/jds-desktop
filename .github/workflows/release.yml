@@ -1,5 +1,6 @@
-# Builds the Mac and Windows installers. A tag like v0.1.0 publishes them as a release here, which the
-# download buttons on justicedatastudio.com/studio/desktop/ point at (releases/latest/download/<file>).
+# Builds the Mac and Windows installers on every push to main. When package.json has a version with no release yet,
+# it publishes release v<version> here; the download buttons on justicedatastudio.com/studio/desktop/ point at
+# releases/latest/download/<file>. To ship an update: bump "version" in package.json and push.
 # Code signing switches on when these secrets exist:
 #   Mac:     CSC_LINK, CSC_KEY_PASSWORD, APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID
 #   Windows: WIN_CSC_LINK, WIN_CSC_KEY_PASSWORD
@@ -7,7 +8,8 @@ name: release
 on:
   workflow_dispatch:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths-ignore: ["README.md"]
 permissions:
   contents: write
 jobs:
@@ -32,9 +34,6 @@ jobs:
         with:
           node-version: "22"
       - run: npm ci --no-audit --no-fund
-      - name: Version from the tag
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: npm version --no-git-tag-version --allow-same-version "${GITHUB_REF_NAME#v}"
       - name: Build installer
         env:
           CSC_LINK: ${{ matrix.target == 'mac' && secrets.CSC_LINK || secrets.WIN_CSC_LINK }}
@@ -53,9 +52,9 @@ jobs:
 
   publish:
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: out
@@ -63,5 +62,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --title "Justice Data Studio ${GITHUB_REF_NAME#v}" \
+          V="v$(node -p 'require("./package.json").version')"
+          if gh release view "$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "$V already released; bump the version to publish."; exit 0; fi
+          gh release create "$V" out/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Justice Data Studio ${V#v}" \
             --notes "Download for Mac or Windows below, or from https://justicedatastudio.com/studio/desktop/. Sign in with your Justice Data Studio account; orders use your account credits."
